@@ -1,7 +1,8 @@
 {
-  "BucketBaseName": "cfn-bucket",
+  "BucketBaseName": "automated-receipts",
   "ProjectName": "ztc-proj",
   "Environment": "devl",
   "KmsKey": "SB-KMS",
+  "KmsKeyArn": "arn:aws:kms:us-east-1:269235677084:key/e691f177-0403-4b15-b9a7-50b57b204140",
   "CiSuffix": ""
 }

@@ -1,5 +1,5 @@
 name: Build and Deploy Lambda
-run-name: Deploy Lambda proj-ztc-image-labels-processor by ${{ github.actor }}
+run-name: Deploy Lambda ${{ inputs.lambda_function_name }} by ${{ github.actor }}
 
 on:
   workflow_dispatch:
@@ -8,6 +8,18 @@ on:
         description: "The environment to deploy into"
         required: true
         type: environment
+      project_name:
+        description: "The name of the project to deploy"
+        required: true
+        type: choice
+        options:
+          - proj-ztc
+      lambda_function_name:
+        description: "The name of the Lambda function to deploy"
+        required: true
+        type: choice
+        options:
+          - receipt-processing
 
 permissions:
   contents: read
@@ -30,12 +42,13 @@ jobs:
       - name: Read variables from environment
         id: read
         env:
-          FUNCTION_BASE_NAME: proj-ztc-image-labels-processor
+          FUNCTION_BASE_NAME: ${{ inputs.lambda_function_name }}
+          PROJECT_NAME: ${{ inputs.project_name }}
           AWS_ENVIRONMENT: ${{ vars.AWS_ENVIRONMENT }}
           AWS_REGION: ${{ vars.AWS_REGION }}
         run: |
           {
-            echo "function_base_name=${FUNCTION_BASE_NAME}"
+            echo "function_base_name=${{inputs.project_name}}-${FUNCTION_BASE_NAME}"
             echo "function_name=${FUNCTION_BASE_NAME}-${AWS_ENVIRONMENT}-${AWS_REGION}"
             echo "s3_bucket_name=${{ vars.LAMBDA_PACKAGES_S3_BUCKET_NAME }}"
             echo "aws_region=${AWS_REGION}"
@@ -45,7 +58,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   deploy:
-    name: Build and deploy test-lambda
+    name: Build and deploy ${{ inputs.lambda_function_name }}
     needs: config
     uses: subhamay-bhattacharyya-gha/lambda-build-deploy-reusable-wf/.github/workflows/build-deploy-lambda.yaml@main
     with:
@@ -55,7 +68,7 @@ jobs:
       aws_account_id: ${{ needs.config.outputs.aws_account_id }}
       aws_oidc_role_name: ${{ needs.config.outputs.aws_oidc_role_name }}
       python_version: ${{ needs.config.outputs.python_version }}
-      functions_root: lambda/image-labels-processor
+      functions_root: lambda/${{ inputs.lambda_function_name }}
       environment: ${{ inputs.environment }}
       runner: ubuntu-26.04
 
