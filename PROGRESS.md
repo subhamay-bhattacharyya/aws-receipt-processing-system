@@ -12,4 +12,4 @@
 
 ## Pending
 
-- None
+- [ ] Lambda Code deploy and test
