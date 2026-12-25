@@ -64,6 +64,31 @@ flowchart LR
 
 ---
 
+## Usage
+
+### 1. Upload a receipt
+
+Upload a scanned receipt image to the `inbound/` folder of the S3 bucket created by the stack. Supported formats are PDF and JPG (`.pdf` / `.jpg` / `.jpeg`). The stack's S3 notification filters also accept `.png`. Files outside `inbound/`, or with other extensions, do not trigger processing.
+
+```bash
+aws s3 cp ./receipt.pdf s3://<bucket-name>/inbound/receipt.pdf
+```
+
+The bucket name follows the pattern `{ProjectName}-{BucketBaseName}-{AccountId}-{Environment}-{Region}`, optionally with a CI suffix.
+
+### 2. Automatic processing
+
+After the upload:
+
+1. S3 sends an event to an SQS queue, which triggers the Lambda function.
+2. The Lambda function verifies the object and sends it to Amazon Textract (AnalyzeExpense), which extracts the store details, receipt number, date, totals and line items.
+3. The extracted receipt is stored in the DynamoDB table, keyed by `receiptNo` (partition key) and `receiptDate` (sort key, `YYYY-MM-DD`). If the receipt has no number, a UUID is generated. If it has no usable date, the processing date (UTC) is used.
+4. An email summary is sent to the configured recipient through Amazon SES.
+
+The SES sender and recipient addresses must be verified identities in SES.
+
+---
+
 ## Features & Status
 
 | Component | Purpose | Status |
@@ -163,6 +188,12 @@ flowchart LR
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+---
+
+## Credits
+
+This project is an implementation of Lucy Wang's **Zero to Cloud Intermediate AWS Cloud Projects: Complete Step-by-step Guide** project, **[Automated AWS Receipt Processing System](https://learn.zerotocloud.co/courses/2755948/lectures/60504296)**.
 
 ---
 

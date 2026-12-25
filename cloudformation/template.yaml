@@ -421,7 +421,7 @@ Resources:
         LambdaFunctionDescription: "Receipt processor Lambda function to extract and process receipt data and store it in DynamoDB"
         Environment: !Ref Environment
         Runtime: "python3.12"
-        Handler: "lambda_function.handler"
+        Handler: "index.handler"
         MemorySize: "256"
         Timeout: "60"
         IAMRoleArn: !GetAtt LambdaIAMRole.Outputs.RoleArn
